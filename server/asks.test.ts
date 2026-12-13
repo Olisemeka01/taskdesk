@@ -89,6 +89,43 @@ test('usesSudo: sudo at the start, on a later line or after ;, &&, ||, | and ins
     assert.equal(usesSudo(c), false, c);
 });
 
+test('usesSudo: sudo by its full path, after a keyword (then, else, do), and after env or an assignment', () => {
+  for (const c of [
+    '/usr/bin/sudo apt update',
+    'cd /tmp && /usr/bin/sudo make install',
+    '/usr/local/bin/sudo -n true',
+    '~/bin/sudo true',
+    'if true; then sudo apt update; fi',
+    'for f in *.list; do sudo cp "$f" /etc/apt/sources.list.d/; done',
+    'if ok; then echo no; else sudo rm x; fi',
+    'until ok; do /usr/sbin/sudo -n true; done',
+    'env sudo apt update',
+    'env -i sudo apt update',
+    'env -u TMPDIR sudo apt update',
+    'env -- sudo apt update',
+    'env LC_ALL=C sudo apt update',
+    'FOO=bar sudo apt update',
+    'FOO="a b" sudo apt update',
+    "FOO='a b' sudo apt update",
+    'FOO=bar PATH=/x:$PATH env -i /usr/bin/sudo make',
+    'echo $(env sudo cat /etc/shadow)',
+  ])
+    assert.equal(usesSudo(c), true, c);
+  for (const c of [
+    'ls -la /usr/bin/sudo', // sudo named, not run
+    'which sudo',
+    'command -v sudo',
+    'FOO=bar ls', // the assignment is not the command, and ls runs
+    'env FOO=1 ls',
+    'env -u sudo apt update', // unsets a variable named sudo; apt runs
+    'x/y sudo apt update', // a program called x/y, sudo only an argument
+    'DATABASE_URL=postgres://u:p@h/db npx prisma migrate',
+    'docker run --env FOO=1 alpine apt update',
+    'bash -c "sudo apt update"', // still out of scope, like backticks
+  ])
+    assert.equal(usesSudo(c), false, c);
+});
+
 test('sudoCardError: names the sudo commands for the terminal and the way out; Mac commands and plain ones pass', () => {
   const err = sudoCardError([{ command: 'ls' }, { command: 'sudo systemctl enable --now example-gateway' }], 'Alex');
   assert.ok(err);
@@ -97,6 +134,7 @@ test('sudoCardError: names the sudo commands for the terminal and the way out; M
   assert.doesNotMatch(err, /`ls`/);
   assert.match(err, /No card was shown/);
   assert.match(err, /for Alex to run as root in an SSH session/);
+  assert.ok(sudoCardError([{ command: '/usr/bin/sudo apt update' }], 'Alex'));
   assert.equal(sudoCardError([{ command: 'sudo true', where: 'mac' }], 'Alex'), null);
   assert.equal(sudoCardError([{ command: 'systemctl --user start x' }, { command: 'ls', where: 'server' }], 'Alex'), null);
   assert.equal(sudoCardError([], 'Alex'), null);
