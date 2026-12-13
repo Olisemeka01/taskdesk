@@ -37,3 +37,4 @@
 .pcard-warn { display: inline-flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; color: var(--warn); }
 .pcard-warn > span { overflow: hidden; text-overflow: ellipsis; }
 .pcard-warn svg { flex: none; }
+.settings .pcard .pcard-signin { justify-self: start; margin-left: -8px; color: var(--warn); }
