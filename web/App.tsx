@@ -31,7 +31,7 @@ import {
   RemindDialog,
   type PaletteCommand,
 } from "./dialogs.tsx";
-import { AddServerDialog, SERVER_PICK_KEY, ServerSwitcher, serverCommands, serverKeyLabel, useServers } from "./ServerSwitch.tsx";
+import { AddServerDialog, SERVER_PICK_KEY, serverCommands, serverKeyLabel, useServers } from "./ServerSwitch.tsx";
 import { here, setMode } from "./mode.ts";
 import { VOICE_CANCEL, VOICE_RETRY, VOICE_SETTING } from "./Voice.tsx";
 import { getCaps, has, setCaps, type Caps, type ServerCaps } from "./caps.ts";
@@ -6799,9 +6799,8 @@ export function App() {
     >
       <aside className="side">
         <div className="side-top">
-          {!phone && servers.list.length > 1 ? (
-            <ServerSwitcher servers={servers} onManage={() => setSettings("places")} />
-          ) : !phone && (
+          {/* The saved servers are in Settings › Environments › Connection only (and ⌥⌘1 – ⌥⌘9, G S): the sidebar's top is the app's name. */}
+          {!phone && (
             <span className="side-brand" aria-label="Taskdesk">
               <svg className="side-logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeDasharray="60.9 27.0" transform="rotate(-112 24 24)" /><circle cx="11.1" cy="18.5" r="4.5" fill="var(--live)" /></svg>
               <span>Taskdesk</span>
