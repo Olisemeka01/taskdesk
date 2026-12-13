@@ -99,6 +99,8 @@ class SettingsActions(
     /** Settings › Tasks and replies: the person's own switches and default folder (GET/POST /api/settings/personal, one key at a time). */
     val loadPersonal: (suspend () -> kotlinx.serialization.json.JsonObject)? = null,
     val savePersonal: (suspend (String, Any?) -> kotlinx.serialization.json.JsonObject)? = null,
+    /** Developer (Settings › Optional features, PersonalPrefs.developer): off, Compact long chats at is not shown (the web's). */
+    val developer: Boolean = true,
     val folders: (suspend () -> List<dev.taskdesk.mobile.api.Folder>)? = null,
     /** Settings › Profile › Profile picture (a shared server only). */
     val loadPicture: (suspend () -> dev.taskdesk.mobile.api.ProfilePicture)? = null,

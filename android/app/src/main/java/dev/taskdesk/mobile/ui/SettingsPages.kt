@@ -202,7 +202,8 @@ internal fun BehaviorPage(me: Me?, autoNext: Boolean, offline: Boolean, actions:
 
             item { Head(tr(b.ADVANCED)) }
             item { PersonalSwitch(personal, "quietFyi", true, tr(b.QUIET_FYI), tr("On (default): a workflow run or a Bot's wake-up with only a low-impact report (an FYI, routine work) goes back to Scheduled or Bots; the report stays in its chat"), offline) }
-            item { Column { CompactRow(personal, offline) } }
+            // A Developer detail, as on the web.
+            if (actions.developer) item { Column { CompactRow(personal, offline) } }
             item { Spacer8() }
         }
     }
