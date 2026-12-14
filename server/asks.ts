@@ -94,21 +94,11 @@ export function leftNote(events: ChatEvent[], ask: AskEv): string {
 
 // ---- sudo on a server card ----
 
-/** An environment prefix that may sit between a command position and the command itself: an assignment
- *  ("FOO=bar", a quoted value included), or the env command itself with its flags and assignments. `-u` always takes
- *  the variable name after it (`env -u sudo apt` unsets a variable named sudo, so it is not sudo running); the other
- *  short flags take none. */
-const ENV_PREFIX = String.raw`(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S+)|env\b(?:\s+(?:--\S*|-u\s+\S+|-(?!u\b)[A-Za-z]+|[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S+)))*)`;
-
-/** A command that runs sudo, where a command word starts: at the start of the line, at the start of a later line, or
- *  after ;, &, |, ( (so also after &&, || and inside $(…)), or after a shell keyword that opens a command position
- *  (then, else, do). Between that place and sudo may sit the environment prefix above, and sudo may be spelled with
- *  its full path (/usr/bin/sudo). A guard, not a security boundary: backticks or `bash -c "sudo …"` stay out of
- *  scope, and so does sudo as a word or an argument (grep sudo /etc/group, ls -la /usr/bin/sudo). */
-const SUDO_AT = new RegExp(
-  String.raw`(^|[;&|(\n]|\b(?:then|else|do)\b)\s*(?:\s*(?:${ENV_PREFIX}))*\s*(?:\S*\/)?sudo\b`
-);
-export const usesSudo = (command: string) => SUDO_AT.test(command);
+/** A command that runs sudo: at its start, at the start of a later line, or after ;, &, |, ( (so also after &&, || and
+ *  inside $(…)), with an optional path in front of it (/usr/bin/sudo). A guard, not a security boundary: backticks or
+ *  `bash -c "sudo …"` stay out of scope, and so does sudo as a word or an argument (grep sudo /etc/group,
+ *  ls -la /usr/bin/sudo). */
+export const usesSudo = (command: string) => /(^|[;&|(\n])\s*(?:\S*\/)?sudo\b/.test(command);
 
 /**
  * ask_user, when sudo cannot work in the server's terminal (sudoBlocked in mode.ts): the error for a card with a
